@@ -2,14 +2,13 @@ name: Alpha SideStore Build
 
 on:
   push:
-    branches: [staging]
+    branches: [staging, fix/extension-bundle-id-mapping]
     paths-ignore:
       - '**.md'
       - 'LICENSE'
       - '.editorconfig'
       - '.gitignore'
       - '.gitmodules'
-      - '.github/**'
   workflow_dispatch:
 
 concurrency:
