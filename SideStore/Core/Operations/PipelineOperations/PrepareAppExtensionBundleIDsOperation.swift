@@ -22,8 +22,13 @@ final class PrepareAppExtensionBundleIDsOperation: BasePipelineOperation<Install
             if let appBundle = self.context.targetAppBundle, let profile = self.context.provisioningProfiles?[self.context.bundleIdentifier] {
                 var appexBundleIds: [String: String] = [:]
                 for appex in appBundle.appExtensions {
-                    appexBundleIds[appex.bundleIdentifier] = appex.bundleIdentifier
+                    // ResignAppOperation looks up this dictionary using the extension
+                    // identifier after it has been rewritten to targetBundleIdentifier.
+                    let updatedExtensionBundleId = appex.bundleIdentifier
+                        .replacingOccurrences(of: appBundle.bundleIdentifier, with: self.context.targetBundleIdentifier)
+                    let resignedExtensionBundleId = appex.bundleIdentifier
                         .replacingOccurrences(of: appBundle.bundleIdentifier, with: profile.bundleIdentifier)
+                    appexBundleIds[updatedExtensionBundleId] = resignedExtensionBundleId
                 }
                 self.context.appexBundleIds = appexBundleIds
             }
