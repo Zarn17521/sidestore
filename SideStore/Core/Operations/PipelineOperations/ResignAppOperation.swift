@@ -108,10 +108,22 @@ final class ResignAppOperation: BasePipelineOperation<InstallAppOperationContext
         // Prepare app
         try self.prepare(appBundle, bundleID: bundleIdentifier, additionalInfoDictionaryValues: additionalValues, profiles: profiles, appexBundleIds: appexBundleIds)
         try self.removeMissingAppExtensionReferences(from: appBundle)
-        
+
+        // When using the main provisioning profile, every extension must still have
+        // its own bundle identifier under the resigned parent app identifier.
+        // Build this mapping here, using the exact identifier passed to prepare(_:),
+        // rather than relying on a separately prepared dictionary whose key may not
+        // match after the target bundle identifier has been rewritten.
+        var effectiveAppExtensionBundleIds = appexBundleIds
+        let parentProfileBundleID = finalBundleIdentifier
+
         for appExtension in appBundle.appExtensions {
             let updatedAppExBundleId = appExtension.bundleIdentifier.replacingOccurrences(of: targetAppBundle.bundleIdentifier, with: bundleIdentifier)
-            try self.prepare(appExtension, bundleID: updatedAppExBundleId, profiles: profiles, appexBundleIds: appexBundleIds)
+            if updatedAppExBundleId.hasPrefix(bundleIdentifier + ".") {
+                let suffix = updatedAppExBundleId.dropFirst(bundleIdentifier.count)
+                effectiveAppExtensionBundleIds[updatedAppExBundleId] = parentProfileBundleID + suffix
+            }
+            try self.prepare(appExtension, bundleID: updatedAppExBundleId, profiles: profiles, appexBundleIds: effectiveAppExtensionBundleIds)
         }
         
         return appBundleURL
