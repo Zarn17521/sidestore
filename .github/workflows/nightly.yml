@@ -34,6 +34,14 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      # Pin SideSign to the ExtensionKit discovery fix. The submodule pointer
+      # in older SideStore checkouts predates Extensions/ scanning.
+      - name: Update SideSign for ExtensionKit discovery
+        run: |
+          SIDESIGN_FIX=a004926726caea1777e9e02ab401db488d07c093
+          git -C Dependencies/SideSign fetch origin "$SIDESIGN_FIX"
+          git -C Dependencies/SideSign checkout --detach "$SIDESIGN_FIX"
+
       - name: Find Last Successful commit
         run: |
           LAST_SUCCESSFUL_COMMIT=$(python3 scripts/ci/workflow.py last-successful-commit \
