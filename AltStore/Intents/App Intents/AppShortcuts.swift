@@ -32,15 +32,15 @@ public struct ShortcutsProvider: AppShortcutsProvider
 
         AppShortcut(intent: StartRAMDonorIntent(),
                     phrases: [
-                        "Start RAM Donor in \\(.applicationName)",
-                        "Start shared memory with \\(.applicationName)",
+                        "Start RAM Donor in \(.applicationName)",
+                        "Start shared memory with \(.applicationName)",
                     ],
                     shortTitle: "Start RAM Donor",
                     systemImageName: "memorychip.fill")
 
         AppShortcut(intent: StopRAMDonorIntent(),
                     phrases: [
-                        "Stop RAM Donor in \\(.applicationName)",
+                        "Stop RAM Donor in \(.applicationName)",
                     ],
                     shortTitle: "Stop RAM Donor",
                     systemImageName: "memorychip")
