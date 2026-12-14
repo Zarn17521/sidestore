@@ -99,10 +99,6 @@ final class SideStoreRAMDonorProvider: ObservableObject {
             throw NSError(domain: NSPOSIXErrorDomain, code: Int(code))
         }
 
-        // Touch every page so the shared backing is populated before Helix maps it.
-        memset(region, 0, length)
-        _ = msync(region, length, MS_SYNC)
-
         if let oldMapping = mapping, mappedLength > 0 {
             munmap(oldMapping, mappedLength)
         }
