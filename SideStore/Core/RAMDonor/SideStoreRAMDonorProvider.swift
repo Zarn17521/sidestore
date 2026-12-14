@@ -64,9 +64,10 @@ final class SideStoreRAMDonorProvider: ObservableObject {
             processAlive = false
         }
 
-        enabled = snapshot.enabled && processAlive
+        let poolURL = directory.appendingPathComponent(snapshot.poolFile)
+        enabled = snapshot.enabled && FileManager.default.fileExists(atPath: poolURL.path)
         allocatedMB = enabled ? snapshot.allocatedMB : 0
-        statusText = enabled ? "Shared pool ready" : "Provider unavailable"
+        statusText = enabled ? (processAlive ? "Provider active" : "Shared backing available") : "Provider unavailable"
     }
 
     func start(maximumMB: Int) throws {
@@ -77,7 +78,8 @@ final class SideStoreRAMDonorProvider: ObservableObject {
         }
 
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let poolURL = directory.appendingPathComponent("pool.bin")
+        let poolFile = "pool-\\(UUID().uuidString).bin"
+        let poolURL = directory.appendingPathComponent(poolFile)
         let descriptor = open(poolURL.path, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR)
         guard descriptor >= 0 else {
             throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno))
@@ -109,8 +111,17 @@ final class SideStoreRAMDonorProvider: ObservableObject {
         mapping = region
         mappedLength = length
         fileDescriptor = descriptor
-        try writeSnapshot(Snapshot(enabled: true, allocatedMB: limit,
-                                   processID: getpid(), updatedAt: Date()))
+        do {
+            try writeSnapshot(Snapshot(enabled: true, allocatedMB: limit,
+                                       processID: getpid(), updatedAt: Date(), poolFile: poolFile))
+        } catch {
+            munmap(region, length)
+            close(descriptor)
+            mapping = nil
+            mappedLength = 0
+            fileDescriptor = -1
+            throw error
+        }
         enabled = true
         allocatedMB = limit
         statusText = "Shared pool ready"
