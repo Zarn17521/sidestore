@@ -78,7 +78,7 @@ final class SideStoreRAMDonorProvider: ObservableObject {
         }
 
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let poolFile = "pool-\\(UUID().uuidString).bin"
+        let poolFile = "pool-\(UUID().uuidString).bin"
         let poolURL = directory.appendingPathComponent(poolFile)
         let descriptor = open(poolURL.path, O_CREAT | O_RDWR, S_IRUSR | S_IWUSR)
         guard descriptor >= 0 else {
