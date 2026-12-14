@@ -29,6 +29,21 @@ public struct ShortcutsProvider: AppShortcutsProvider
                     ],
                     shortTitle: "Install IPA",
                     systemImageName: "square.and.arrow.down")
+
+        AppShortcut(intent: StartRAMDonorIntent(),
+                    phrases: [
+                        "Start RAM Donor in \\(.applicationName)",
+                        "Start shared memory with \\(.applicationName)",
+                    ],
+                    shortTitle: "Start RAM Donor",
+                    systemImageName: "memorychip.fill")
+
+        AppShortcut(intent: StopRAMDonorIntent(),
+                    phrases: [
+                        "Stop RAM Donor in \\(.applicationName)",
+                    ],
+                    shortTitle: "Stop RAM Donor",
+                    systemImageName: "memorychip")
     }
     
     public static var shortcutTileColor: ShortcutTileColor {
