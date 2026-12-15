@@ -19,11 +19,25 @@ final class PrepareAppExtensionBundleIDsOperation: BasePipelineOperation<Install
         try await super.executePreconditionCheck(parentProgress: parentProgress)
         
         if self.context.useMainProfile {
-            if let appBundle = self.context.targetAppBundle, let profile = self.context.provisioningProfiles?[self.context.bundleIdentifier] {
+            // The provisioning profile dictionary is keyed by the effective (possibly
+            // customized) bundle identifier, not the original source bundle identifier.
+            if let appBundle = self.context.targetAppBundle,
+               let profile = self.context.provisioningProfiles?[self.context.targetBundleIdentifier] {
                 var appexBundleIds: [String: String] = [:]
                 for appex in appBundle.appExtensions {
-                    appexBundleIds[appex.bundleIdentifier] = appex.bundleIdentifier
-                        .replacingOccurrences(of: appBundle.bundleIdentifier, with: profile.bundleIdentifier)
+                    // ResignAppOperation looks up this map using the extension ID after
+                    // it has been rewritten to targetBundleIdentifier. Keep the lookup
+                    // key and signed value separate: the value uses the profile's
+                    // actual parent ID (which may include the team suffix).
+                    let targetExtensionBundleID = appex.bundleIdentifier.replacingOccurrences(
+                        of: appBundle.bundleIdentifier,
+                        with: self.context.targetBundleIdentifier
+                    )
+                    let signedExtensionBundleID = appex.bundleIdentifier.replacingOccurrences(
+                        of: appBundle.bundleIdentifier,
+                        with: profile.bundleIdentifier
+                    )
+                    appexBundleIds[targetExtensionBundleID] = signedExtensionBundleID
                 }
                 self.context.appexBundleIds = appexBundleIds
             }

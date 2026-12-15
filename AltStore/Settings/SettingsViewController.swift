@@ -86,6 +86,7 @@ extension SettingsViewController
         case certificateManagement  // row 9 - Certificate Management
         case backupAndRestore       // row 10 - Backup & Restore
         case userCustomizations     // row 11 - User Customizations
+        case ramDonor               // row 12 - RAM Donor
 
         static var allCases: [AdvancedSettingsRow] {
             var rows: [AdvancedSettingsRow] = [.sendFeedback, .refreshAttempts, .refreshSideJITServer, .pairingFileManagement]
@@ -99,7 +100,8 @@ extension SettingsViewController
                 .profileManagement,
                 .certificateManagement,
                 .backupAndRestore,
-                .userCustomizations
+                .userCustomizations,
+                .ramDonor
             ])
             return rows
         }
@@ -958,6 +960,10 @@ extension SettingsViewController
         if Section.allCases[indexPath.section] == .account && indexPath.row == 3 {
             return AccountVerificationRow.preferredHeight
         }
+        if Section.allCases[indexPath.section] == .advancedSettings,
+           AdvancedSettingsRow.allCases[indexPath.row] == .ramDonor {
+            return 58
+        }
         let effectiveIndexPath: IndexPath
         if Section.allCases[indexPath.section] == .advancedSettings {
             let row = AdvancedSettingsRow.allCases[indexPath.row]
@@ -985,6 +991,10 @@ extension SettingsViewController
     override func tableView(_ tableView: UITableView, indentationLevelForRowAt indexPath: IndexPath) -> Int
     {
         if Section.allCases[indexPath.section] == .account && indexPath.row == 3 {
+            return 0
+        }
+        if Section.allCases[indexPath.section] == .advancedSettings,
+           AdvancedSettingsRow.allCases[indexPath.row] == .ramDonor {
             return 0
         }
         let effectiveIndexPath: IndexPath
@@ -1018,6 +1028,19 @@ extension SettingsViewController
                 ?? AccountVerificationRow()
             cell.configure(with: self.accountStatus)
             cell.style = .bottom
+            return cell
+        }
+        if Section.allCases[indexPath.section] == .advancedSettings,
+           AdvancedSettingsRow.allCases[indexPath.row] == .ramDonor {
+            let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
+            cell.textLabel?.text = NSLocalizedString("RAM Donor", comment: "RAM Donor settings")
+            cell.textLabel?.textColor = .white
+            cell.detailTextLabel?.text = NSLocalizedString("Shared memory provider for Helix", comment: "RAM Donor settings subtitle")
+            cell.detailTextLabel?.textColor = UIColor.white.withAlphaComponent(0.55)
+            cell.imageView?.image = UIImage(systemName: "memorychip.fill")
+            cell.imageView?.tintColor = .systemBlue
+            cell.accessoryType = .disclosureIndicator
+            cell.backgroundColor = .clear
             return cell
         }
         
@@ -1353,7 +1376,17 @@ extension SettingsViewController
                 vc.view.backgroundColor = .settingsBackground
                 vc.title = NSLocalizedString("User Customizations", comment: "")
                 self.prepare(for: UIStoryboardSegue(identifier: "diagnostics", source: self, destination: vc), sender: nil)
-                
+
+            case .ramDonor:
+                let vc = UIHostingController(rootView: SideStoreRAMDonorSettingsView())
+                vc.view.backgroundColor = .settingsBackground
+                vc.title = NSLocalizedString("RAM Donor", comment: "")
+                let appearance = UINavigationBarAppearance()
+                appearance.configureWithDefaultBackground()
+                vc.navigationItem.standardAppearance = appearance
+                vc.navigationItem.scrollEdgeAppearance = appearance
+                navigationController?.pushViewController(vc, animated: true)
+
             case .refreshAttempts: break
             }
         

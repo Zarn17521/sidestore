@@ -20,6 +20,7 @@ BASE_BUNDLE_ID                                  = $(ORG_IDENTIFIER).SideStore
 MAIN_BUNDLE_IDENTIFIER[config=Debug]            = $(BASE_BUNDLE_ID).$(DEVELOPMENT_TEAM)
 MAIN_BUNDLE_IDENTIFIER[config=Release]          = $(BASE_BUNDLE_ID)
 APP_GROUP_IDENTIFIER                            = $(MAIN_BUNDLE_IDENTIFIER)
+RAM_DONOR_APP_GROUP_IDENTIFIER                 = group.$(APP_GROUP_IDENTIFIER)
 ICLOUD_CONTAINER_IDENTIFIER                     = iCloud.$(ORG_IDENTIFIER).$(PROJECT_NAME)
 
 // Suppress noise from os activity in xcode console log for release builds
