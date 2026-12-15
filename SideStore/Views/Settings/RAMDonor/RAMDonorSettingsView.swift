@@ -16,7 +16,7 @@ struct SideStoreRAMDonorSettingsView: View {
                             .font(.system(size: 28, weight: .semibold))
                             .foregroundStyle(.blue)
                             .frame(width: 44, height: 44)
-                            .background(.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                            .background(Color.blue.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
                         VStack(alignment: .leading, spacing: 4) {
                             Text("RAM Donor Provider").font(.headline)
                             Text(provider.statusText).font(.subheadline).foregroundStyle(.secondary)
@@ -85,9 +85,9 @@ struct SideStoreRAMDonorSettingsView: View {
                     Text("PROVIDER DIAGNOSTICS")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
-                    LabeledContent("Status", value: provider.statusText)
-                    LabeledContent("Pool", value: provider.enabled ? "\(provider.allocatedMB) MB" : "—")
-                    LabeledContent("Transport", value: "App Group shared mapping")
+                    diagnosticRow("Status", value: provider.statusText)
+                    diagnosticRow("Pool", value: provider.enabled ? "\(provider.allocatedMB) MB" : "—")
+                    diagnosticRow("Transport", value: "App Group shared mapping")
                 }
                 .padding()
                 .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
@@ -112,6 +112,18 @@ struct SideStoreRAMDonorSettingsView: View {
                 }
             )
         }
+    }
+
+    private func diagnosticRow(_ title: String, value: String) -> some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text(title)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 12)
+            Text(value)
+                .multilineTextAlignment(.trailing)
+                .foregroundStyle(.primary)
+        }
+        .font(.subheadline)
     }
 
     private func run(_ operation: () throws -> Void) {
