@@ -5,6 +5,7 @@ struct SideStoreRAMDonorSettingsView: View {
     @State private var limitMB = Double(max(64, UserDefaults.standard.integer(forKey: "SideStore.RAMDonor.limitMB") == 0
                                              ? 512 : UserDefaults.standard.integer(forKey: "SideStore.RAMDonor.limitMB")))
     @State private var errorMessage: String?
+    @State private var isErrorPresented = false
 
     var body: some View {
         Form {
@@ -76,13 +77,10 @@ struct SideStoreRAMDonorSettingsView: View {
         .navigationTitle("RAM Donor")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { provider.refresh() }
-        .alert("RAM Donor", isPresented: Binding(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) { errorMessage = nil }
+         .alert("RAM Donor", isPresented: $isErrorPresented) {
+            Button("OK", role: ButtonRole.cancel) { errorMessage = nil }
         } message: {
-            Text(errorMessage ?? "")
+            Text(errorMessage ?? "Unknown error")
         }
     }
 
@@ -91,6 +89,7 @@ struct SideStoreRAMDonorSettingsView: View {
             try operation()
         } catch {
             errorMessage = error.localizedDescription
+            isErrorPresented = true
         }
     }
 }
