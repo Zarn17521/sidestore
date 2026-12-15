@@ -44,22 +44,27 @@ struct SideStoreRAMDonorSettingsView: View {
             }
 
             Section {
-                if provider.enabled {
-                    Label("\(provider.allocatedMB) MB shared pool", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
-                    Button(role: .destructive) {
-                        run { try provider.stop() }
-                    } label: {
-                        Label("Stop RAM Donor", systemImage: "stop.fill")
+                Label(
+                    provider.enabled ? "\(provider.allocatedMB) MB shared pool" : "Provider stopped",
+                    systemImage: provider.enabled ? "checkmark.circle.fill" : "pause.circle"
+                )
+                .foregroundStyle(provider.enabled ? .green : .secondary)
+
+                Button {
+                    run {
+                        if provider.enabled {
+                            try provider.stop()
+                        } else {
+                            try provider.start(maximumMB: Int(limitMB))
+                        }
                     }
-                } else {
-                    Button {
-                        run { try provider.start(maximumMB: Int(limitMB)) }
-                    } label: {
-                        Label("Start RAM Donor", systemImage: "play.fill")
-                    }
-                    .disabled(provider.enabled)
+                } label: {
+                    Label(
+                        provider.enabled ? "Stop RAM Donor" : "Start RAM Donor",
+                        systemImage: provider.enabled ? "stop.fill" : "play.fill"
+                    )
                 }
+                .tint(provider.enabled ? .red : .accentColor)
             }
 
             Section(header: Text("Provider diagnostics")) {
