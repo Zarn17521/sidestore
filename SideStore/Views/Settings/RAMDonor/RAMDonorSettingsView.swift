@@ -28,7 +28,7 @@ struct SideStoreRAMDonorSettingsView: View {
                 .padding(.vertical, 4)
             }
 
-            Section("Shared pool") {
+            Section(header: Text("Shared pool")) {
                 HStack {
                     Text("Pool limit")
                     Spacer()
@@ -62,7 +62,7 @@ struct SideStoreRAMDonorSettingsView: View {
                 }
             }
 
-            Section("Provider diagnostics") {
+            Section(header: Text("Provider diagnostics")) {
                 LabeledContent("Status", value: provider.statusText)
                 LabeledContent("Pool", value: provider.enabled ? "\(provider.allocatedMB) MB" : "—")
                 LabeledContent("Transport", value: "App Group shared mapping")
@@ -77,10 +77,14 @@ struct SideStoreRAMDonorSettingsView: View {
         .navigationTitle("RAM Donor")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { provider.refresh() }
-         .alert("RAM Donor", isPresented: $isErrorPresented) {
-            Button("OK", role: ButtonRole.cancel) { errorMessage = nil }
-        } message: {
-            Text(errorMessage ?? "Unknown error")
+        .alert(isPresented: $isErrorPresented) {
+            Alert(
+                title: Text("RAM Donor"),
+                message: Text(errorMessage ?? "Unknown error"),
+                dismissButton: .default(Text("OK")) {
+                    errorMessage = nil
+                }
+            )
         }
     }
 
