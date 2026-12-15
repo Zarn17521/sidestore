@@ -55,12 +55,12 @@ struct SideStoreRAMDonorSettingsView: View {
                     Text("PROVIDER CONTROL")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
-                    Label(
+                    SwiftUI.Label(
                         provider.enabled ? "\(provider.allocatedMB) MB shared pool" : "Provider stopped",
                         systemImage: provider.enabled ? "checkmark.circle.fill" : "pause.circle"
                     )
                     .foregroundStyle(provider.enabled ? .green : .secondary)
-                    Button {
+                    SwiftUI.Button {
                         run {
                             if provider.enabled {
                                 try provider.stop()
@@ -69,13 +69,13 @@ struct SideStoreRAMDonorSettingsView: View {
                             }
                         }
                     } label: {
-                        Label(
+                        SwiftUI.Label(
                             provider.enabled ? "Stop RAM Donor" : "Start RAM Donor",
                             systemImage: provider.enabled ? "stop.fill" : "play.fill"
                         )
                         .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(SwiftUI.BorderedProminentButtonStyle())
                     .tint(provider.enabled ? .red : .accentColor)
                 }
                 .padding()
